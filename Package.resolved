@@ -14,8 +14,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/piper-tts-apps/piper-objc",
       "state" : {
-        "revision" : "f7ab5dcb324c1776f6f7afbe5727e9c23ed2227e",
-        "version" : "0.2.52"
+        "revision" : "8eb83be31c04e056af7b694f444c1ac4311cdb8e",
+        "version" : "0.2.53"
       }
     },
     {
@@ -23,8 +23,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/piper-tts-apps/piper1-gpl-spm.git",
       "state" : {
-        "revision" : "acd9fa26f318824db20f69fc595166f28eaca163",
-        "version" : "0.1.25"
+        "revision" : "e1c147c92b59ce38eeb799d4163cd320fa9c02c8",
+        "version" : "0.1.26"
       }
     },
     {
