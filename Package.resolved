@@ -14,8 +14,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/piper-tts-apps/piper-objc",
       "state" : {
-        "revision" : "8eb83be31c04e056af7b694f444c1ac4311cdb8e",
-        "version" : "0.2.53"
+        "revision" : "72ac0c16ffff3796e4731d7f5f824f0406ce0778",
+        "version" : "0.2.54"
       }
     },
     {
