@@ -85,7 +85,7 @@ jobs:
 
       - name: Select Xcode
         env:
-          XCODE_VERSION: "26.3"
+          XCODE_VERSION: "27.2"
         run: |
           APPLICATIONS_FOLDER="/Applications"
 
