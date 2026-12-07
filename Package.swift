@@ -19,7 +19,7 @@ let package = Package(
     name: "Piper",
     dependencies: [
         .package(url: "https://github.com/piper-tts-apps/piper-objc", from: "0.2.49"),
-        .package(url: "https://github.com/weichsel/ZIPFoundation.git", from: "0.9.19")
+        .package(url: "https://github.com/weichsel/ZIPFoundation.git", from: "0.9.21")
     ],
     targets: []  // Tuist uses this only to resolve deps; targets are in Project.swift via .external()
 )
