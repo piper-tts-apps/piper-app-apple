@@ -48,14 +48,31 @@ class MainHostModel: @unchecked Sendable, ObservableObject {
         return "\(family)_\(components[1].uppercased())"
     }
 
-    private static func makeViewModel(installed: [FileManager.ModelPaths]) -> MainViewModel {
+    /// Groups installed voices by language for the main list.
+    /// A downloaded voice groups under its catalog entry's
+    /// language, found through the catalog key recorded at
+    /// install time: some configs carry a stripped code with no
+    /// region (es_ES-miro-high ships just "es"), which split
+    /// Installed languages into "Spanish" plus "Spanish (Spain)".
+    /// Imported voices, and downloads whose catalog entry is
+    /// gone, fall back to the code in their own config.
+    static func makeViewModel(installed: [FileManager.ModelPaths],
+                              catalogVoices: [Voice] = []) -> MainViewModel {
         let sorted = installed.sorted(by: { model1, model2 in
             return model1.modelTitle < model2.modelTitle
         })
+        let catalogLanguageByKey = Dictionary(
+            catalogVoices.map { voice in
+                (voice.key, canonicalLanguageCode(voice.language.code))
+            },
+            uniquingKeysWith: { first, _ in first })
         var byLanguage: [String: [FileManager.ModelPaths]] = [:]
         var ungrouped: [FileManager.ModelPaths] = []
         for model in sorted {
-            if let code = model.info?.language.code {
+            if let catalogKey = model.catalogKey,
+               let code = catalogLanguageByKey[catalogKey] {
+                byLanguage[code, default: []].append(model)
+            } else if let code = model.info?.language.code {
                 byLanguage[canonicalLanguageCode(code), default: []].append(model)
             } else {
                 ungrouped.append(model)
@@ -97,7 +114,11 @@ class MainHostModel: @unchecked Sendable, ObservableObject {
     }
 
     private func updateCatalog(codes: [String], state: MainViewModel.CatalogState) {
-        var updated = viewModel
+        // Regroup installed voices now that the catalog is known:
+        // the first grouping ran before it loaded and could only
+        // use each config's own language code.
+        var updated = Self.makeViewModel(installed: piper.installedVoices,
+                                         catalogVoices: catalogVoices)
         updated.languageCodes = codes
         updated.catalogState = state
         viewModel = updated
@@ -303,7 +324,8 @@ extension MainHostModel: ModelChangeDelegate {
     func modelDidChange() {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
-            var updated = Self.makeViewModel(installed: self.piper.installedVoices)
+            var updated = Self.makeViewModel(installed: self.piper.installedVoices,
+                                             catalogVoices: self.catalogVoices)
             updated.languageCodes = self.viewModel.languageCodes
             updated.catalogState = self.viewModel.catalogState
             self.viewModel = updated
