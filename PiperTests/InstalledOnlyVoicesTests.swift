@@ -144,6 +144,56 @@ final class InstalledOnlyVoicesTests: XCTestCase {
         XCTAssertEqual(matched?.model.path, custom.model.path)
     }
 
+    func testCatalogDownloadWithBareConfigCodeGroupsWithCatalogLanguage() throws {
+        // es_ES-miro-high ships a stripped config: language code
+        // "es" with no region, quality "training". Grouping by
+        // the config code split Installed languages into
+        // "Spanish" (Miro) plus "Spanish (Spain)" (the rest).
+        var miro = try XCTUnwrap(makeModel(dataset: "miro",
+                                           code: "es",
+                                           family: "es",
+                                           region: "",
+                                           quality: "training"))
+        miro.catalogKey = "es_ES-miro-high"
+        var davefx = try XCTUnwrap(makeModel(dataset: "davefx",
+                                             code: "es_ES",
+                                             family: "es",
+                                             region: "ES",
+                                             quality: "medium"))
+        davefx.catalogKey = "es_ES-davefx-medium"
+        let catalog = [
+            try catalogVoice(key: "es_ES-miro-high",
+                             name: "miro",
+                             quality: "high",
+                             code: "es_ES"),
+            try catalogVoice(key: "es_ES-davefx-medium",
+                             name: "davefx",
+                             quality: "medium",
+                             code: "es_ES")
+        ]
+        let viewModel = MainHostModel.makeViewModel(installed: [miro, davefx],
+                                                    catalogVoices: catalog)
+        XCTAssertEqual(viewModel.installedByLanguage.map { $0.code }, ["es_ES"])
+        XCTAssertEqual(viewModel.installedByLanguage.first?.models.count, 2)
+    }
+
+    func testImportedVoiceWithoutCatalogKeyGroupsByConfigCode() throws {
+        let custom = try XCTUnwrap(makeModel(dataset: "my-voice",
+                                             code: "es",
+                                             family: "es",
+                                             region: "",
+                                             quality: "medium"))
+        let catalog = [
+            try catalogVoice(key: "es_ES-miro-high",
+                             name: "miro",
+                             quality: "high",
+                             code: "es_ES")
+        ]
+        let viewModel = MainHostModel.makeViewModel(installed: [custom],
+                                                    catalogVoices: catalog)
+        XCTAssertEqual(viewModel.installedByLanguage.map { $0.code }, ["es"])
+    }
+
     func testMergedVoicesSortsCatalogAndInstalledTogether() throws {
         let custom = try XCTUnwrap(makeModel(dataset: "aaa-voice",
                                              code: "pl_PL",
