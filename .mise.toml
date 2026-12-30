@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Ihor Shevchuk
 
 [tools]
-tuist = "4.200.5"
+tuist = "4.221.0"
 swiftlint = "latest"
 ruby = "3.3.11"
 
